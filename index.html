@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-US">
+
+<head>
+    <meta charset="utf-8" />
+    <title>hello-wasm example</title>
+</head>
+
+<body>
+    <h1 style="margin-top: 40px;text-align: center;">Quadratic Eqaution</h1>
+
+    <div style="display: flex;flex-direction: column;align-items: center; margin-top: 24px;">
+        <div style="display: flex; align-items: center;gap: 8px;">
+            <div style="display: flex;gap: 4px; position: relative; align-items: center;">
+                <input id="a" style="height: 12px;width: 16px; margin-top: 4px;font-size: 14px;" />
+                <div style="position: relative">
+                    <p style="font-size: 28px;">x</p>
+                    <p style="position: absolute;top: 8px;right: -8px;">2</p>
+                </div>
+            </div>
+            <p style="font-size: 20px;margin-left: 4px;margin-right: 4px;">+</p>
+            <div style="display: flex;gap: 4px; position: relative; align-items: center;">
+                <input id="b" style="height: 12px;width: 16px; margin-top: 4px;font-size: 14px;" />
+                <div style="position: relative">
+                    <p style="font-size: 28px;">x</p>
+                </div>
+            </div>
+            <p style="font-size: 20px;margin-left: 4px;margin-right: 4px;">+</p>
+            <div style="display: flex;gap: 4px; position: relative; align-items: center;">
+                <input id="c" style="height: 12px;width: 16px; margin-top: 4px;font-size: 14px;" />
+            </div>
+            <p style="font-size: 20px;margin-left: 4px;margin-right: 4px;">=</p>
+            <p style="font-size: 20px;margin-left: 4px;margin-right: 4px;">0</p>
+        </div>
+        <div style="display: flex;align-items: center; gap: 12px;">
+            <div style="display: flex;gap: 8px;">
+                <p style="font-size: 24px;">x1</p>
+                <p style="font-size: 24px;">=</p>
+                <p id="answer1" style="font-size: 24px;">?</p>
+            </div>,
+            <div style="display: flex;gap: 8px;">
+                <p style="font-size: 24px;">x2</p>
+                <p style="font-size: 24px;">=</p>
+                <p id="answer2" style="font-size: 24px;">?</p>
+            </div>
+        </div>
+        <button id="show-answer"
+            style="width: 200px; height: 44px; background-color: black;color: white; cursor: pointer;border: 1px solid; border-radius: 10px;font-size: 16px;">Answer</button>
+        <p id="error" style="margin-top: 10px; color: red;"><p/>
+    </div>
+
+    <p id="output"></p>
+    <script type="module">
+        import init, { quadratic } from "./pkg/medusa.js";
+        async function main() {
+            await init();
+
+            const aInput = document.getElementById("a");
+            const bInput = document.getElementById("b");
+            const cInput = document.getElementById("c");
+            const btn = document.getElementById("show-answer");
+            const answer1 = document.getElementById("answer1");
+            const answer2 = document.getElementById("answer2");
+            const error = document.getElementById("error")
+
+            btn.addEventListener("click", () => {
+                const a = parseFloat(aInput.value);
+                const b = parseFloat(bInput.value);
+                const c = parseFloat(cInput.value);
+
+                // Validate inputs
+                if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                    error.textContent = "Please enter valid numbers!";
+                    return;
+                }
+
+                try {
+                    const roots  = quadratic(a, b, c);
+
+                    answer1.textContent = roots[0].toFixed(2);
+                    answer2.textContent = roots[1].toFixed(2);
+                } catch (e) {
+                    error.textContent = "Error: " + e;     
+                }
+            });
+        }
+        main();
+    </script>
+</body>
+
+</html>
